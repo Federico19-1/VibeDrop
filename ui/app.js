@@ -164,11 +164,12 @@ function setupTextContextMenu() {
       return;
     }
     const button = event.target.closest("button");
-    if (!button || button.disabled || !activeField) return;
+    if (!button || button.disabled) return;
     const command = button.dataset.command;
     if (command === "emoji") {
       toast("Use Win+. to open the Windows emoji picker.");
     } else if (command === "paste") {
+      if (!activeField) return;
       try {
         const text = await readClipboard();
         if (!text) {
@@ -193,11 +194,21 @@ function setupTextContextMenu() {
           toast(error.message || t("clipboard.failed"));
         }
       }
+    } else if (command === "select-all") {
+      if (activeField) {
+        activeField.focus();
+        document.execCommand("selectAll");
+      } else {
+        const selection = window.getSelection();
+        selection?.selectAllChildren(document.body);
+        selectedTextValue = selection?.toString() || "";
+      }
     } else {
+      if (!activeField) return;
       document.execCommand(command === "select-all" ? "selectAll" : command);
     }
     hideMenu();
-    if (activeField) activeField.focus();
+    activeField?.focus();
   });
 
   document.addEventListener("pointerdown", (event) => {
@@ -506,7 +517,7 @@ document.addEventListener("copy", (event) => {
   const field = event.target instanceof Element
     ? event.target.closest("input, textarea, [contenteditable='true']")
     : null;
-  const text = field ? selectedText(field) : "";
+  const text = field ? selectedText(field) : window.getSelection()?.toString() || "";
   if (!text) return;
   event.preventDefault();
   void copyText(text).catch((error) => toast(error.message || t("clipboard.failed")));
