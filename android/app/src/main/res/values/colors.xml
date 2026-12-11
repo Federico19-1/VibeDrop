@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The two backgrounds of ui/app.css, the same two dimmed by an open sheet, and its sky blue. -->
+<resources>
+    <color name="night">#0a0d14</color>
+    <color name="day">#f5f7fb</color>
+    <color name="night_dim">#06090e</color>
+    <color name="day_dim">#a7abb1</color>
+    <color name="sky">#5ab9fc</color>
+</resources>

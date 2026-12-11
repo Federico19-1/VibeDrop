@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+
+# built by native/build-ffmpeg.sh
+app/src/main/jniLibs/
+
+# the key that signs the releases: never in the repository
+signing/

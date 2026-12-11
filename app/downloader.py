@@ -21,6 +21,10 @@ SUPPORTED = re.compile(
     re.IGNORECASE,
 )
 
+# The file name, in yt-dlp's template language. Android shortens it: its file
+# system counts bytes, and a long title in Japanese does not fit.
+OUTPUT_TEMPLATE = "%(title)s.%(ext)s"
+
 # What the user actually gets to read when something goes wrong. The keys live in
 # app/i18n.py, so the sentence follows the language chosen in Settings.
 _HINTS = (
@@ -133,7 +137,7 @@ def download(
 
     options = {
         "format": "bestaudio/best",
-        "outtmpl": str(folder / "%(title)s.%(ext)s"),
+        "outtmpl": str(folder / OUTPUT_TEMPLATE),
         "noplaylist": True,
         "windowsfilenames": True,
         "quiet": True,

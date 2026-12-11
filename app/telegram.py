@@ -68,11 +68,22 @@ def _call(token: str, method: str, *, data: dict, files: dict | None = None, tim
     return payload
 
 
-def send_audio(token: str, chat_id: str, path: str, caption: str) -> str:
-    """'sent' | 'too_big'. Raises TelegramError when Telegram says no."""
+def send_audio(
+    token: str, chat_id: str, path: str, caption: str, *, location: str | None = None
+) -> str:
+    """'sent' | 'too_big'. Raises TelegramError when Telegram says no.
+
+    `location` is where the user will find the file, for the two messages that
+    say so. It defaults to `path`; pass "" for a temporary file nobody can open,
+    and those messages are not sent.
+    """
     size_mb = os.path.getsize(path) / (1024 * 1024)
+    if location is None:
+        location = str(Path(path).resolve())
 
     if size_mb > LIMIT_MB:
+        if not location:
+            return "too_big"
         _call(
             token,
             "sendMessage",
@@ -83,7 +94,7 @@ def send_audio(token: str, chat_id: str, path: str, caption: str) -> str:
                     + t(
                         "telegram.too_big_message",
                         limit=LIMIT_MB,
-                        path=Path(path).resolve(),
+                        path=location,
                     )
                 ),
             },
@@ -105,6 +116,8 @@ def send_audio(token: str, chat_id: str, path: str, caption: str) -> str:
             )
         return "sent"
     except TelegramError as exc:
+        if not location:
+            raise
         # The download is already safe on disk; tell the phone where it is.
         _call(
             token,
@@ -116,7 +129,7 @@ def send_audio(token: str, chat_id: str, path: str, caption: str) -> str:
                     + t(
                         "telegram.send_failed_message",
                         error=exc,
-                        path=Path(path).resolve(),
+                        path=location,
                     )
                 ),
             },

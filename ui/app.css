@@ -168,6 +168,9 @@ html[data-welcome-seen="1"] .startup-splash { display: none; }
   letter-spacing: -0.04em;
 }
 
+/* Parts of the page that only exist inside the Android app (see android.css). */
+html:not([data-platform="android"]) .only-android { display: none !important; }
+
 /* ── top bar ─────────────────────────────────────────────────────────── */
 
 .topbar {

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 APP_NAME = "VibeDrop"
@@ -20,6 +21,14 @@ DEFAULT_LANGUAGE = "en"
 THEMES = ("dark", "light", "system")
 DEFAULT_THEME = "dark"
 DEFAULT_DOWNLOAD_DETAILS = "🎵 {title}\n⏱ Duration: {duration}\n📦 Size: {size}"
+
+# Reading, changing and writing the settings is one step: two requests arriving
+# together must not undo each other.
+_SAVING = threading.RLock()
+
+# Settings only one platform has, as name -> (default, function that cleans a
+# value). Empty on the PC; the Android app registers its own when it starts.
+EXTRA_SETTINGS: dict = {}
 
 
 def data_dir() -> Path:
@@ -73,6 +82,7 @@ def _defaults() -> dict:
         "download_details": DEFAULT_DOWNLOAD_DETAILS,
         # kept for compatibility with existing settings files
         "seen_guide": False,
+        **{name: default for name, (default, _) in EXTRA_SETTINGS.items()},
     }
 
 
@@ -107,6 +117,11 @@ def load_settings() -> dict:
 
 
 def save_settings(patch: dict) -> dict:
+    with _SAVING:
+        return _save_settings(patch)
+
+
+def _save_settings(patch: dict) -> dict:
     current = load_settings()
     for key, value in (patch or {}).items():
         if key == "seen_guide":
@@ -124,6 +139,8 @@ def save_settings(patch: dict) -> dict:
                 current[key] = value
         elif key in ("token", "chat_id", "output_dir", "download_details"):
             current[key] = str(value or "").strip()
+        elif key in EXTRA_SETTINGS:
+            current[key] = EXTRA_SETTINGS[key][1](value)
     if not current["output_dir"]:
         current["output_dir"] = str(default_output_dir())
     write_json(settings_path(), current)

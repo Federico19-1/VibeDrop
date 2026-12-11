@@ -1,0 +1,181 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   VibeDrop inside the Android app. Same palette, type and components as the
+   window (app.css); this file only refits the layout to a phone held upright
+   and to fingers. Every rule needs html[data-platform="android"], which the
+   first script in index.html sets, so the desktop never sees any of it.
+   ───────────────────────────────────────────────────────────────────────── */
+
+html[data-platform="android"] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: none;
+
+  & button, & label, & .switch, & .seg { user-select: none; }
+  & button * , & label * { user-select: none; }
+
+  /* scrolling shows itself on a touch screen: no bar eating into the column */
+  & ::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* a keyboard shortcut is no help here */
+  & .composer__keys, & .notes__keys { display: none; }
+  & .notes__foot { justify-content: flex-end; }
+
+  /* ── buttons sized for a thumb ── */
+  & .btnlink { padding-block: 10px; font-size: 13px; }
+  & .job__actions { gap: 20px; margin-bottom: -8px; }
+  & .note__actions { gap: 4px 16px; }
+  & .note__actions .btnlink { font-size: 13px; }
+  & .queue__head, & .notes__head { min-height: 38px; }
+  & .sheet__close { width: 40px; height: 40px; margin: -6px -8px 0 0; font-size: 22px; }
+  & .notice__close { width: 40px; height: 40px; font-size: 20px; }
+  & .textarea-resize__edge { height: 22px; }
+
+  /* Android zooms nothing on focus, but 16px is what a phone keyboard expects */
+  & :is(.composer textarea, .notes__composer input, .notes__composer textarea,
+    .note__edit-title, .note__edit-body, .field input, .field textarea, .field select) { font-size: 16px; }
+  & .sheet .field select { width: 100%; }
+  & .field__links { display: flex; gap: 20px; margin-top: -6px; }
+  & .field__links .btnlink { margin-left: 0; color: var(--accent); }
+  & .field input[readonly] { color: var(--muted); }
+
+  /* a finger leaves its hover behind: no tint that stays on */
+  & .job:hover { background: none; }
+
+  /* the kit turns a lone button into a text link on phones; here it stays a button */
+  & .btn-row { flex-direction: row; align-items: center; }
+  & .btn-row > .btn--secondary { background: var(--bg); border-color: var(--line-strong); text-decoration: none; }
+
+  /* ── the switch: save on the phone, or only on Telegram ── */
+  & .switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  & .switch input {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 44px;
+    height: 26px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--p-bg);
+    cursor: pointer;
+    transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  & .switch input::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--muted);
+    transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  & .switch input:checked { border-color: var(--accent); background: var(--accent); }
+  & .switch input:checked::before { background: var(--accent-ink); transform: translateX(18px); }
+  & .switch input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ── zoom lives in Settings, as a full-width control ── */
+  & .zoom-controls { display: flex; height: 40px; background: var(--p-bg); border-color: var(--line-strong); }
+  & .zoom-controls button { flex: 1; font-size: 14px; }
+
+  /* ── the toast: raised above an open sheet (popover) ── */
+  & .toast {
+    inset: auto;
+    left: 50%;
+    bottom: 104px; /* clear of the footer, and of a sheet's Save */
+    width: max-content;
+    max-width: calc(100% - 40px);
+    overflow: visible;
+    text-align: center;
+  }
+
+  & .only-android svg, & svg.only-android { width: 18px; height: 18px; flex: none; }
+}
+
+/* ── a phone held upright ────────────────────────────────────────────── */
+
+@media (max-width: 760px) {
+  html[data-platform="android"] {
+    /* the top bar in two lines: name and engine on the left, two icons on the right */
+    & .topbar {
+      display: grid;
+      grid-template: "mark name guide settings" auto
+                     "mark status guide settings" auto / auto minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 0 12px;
+      padding-block: 11px;
+    }
+    & .brand, & .topbar__tools { display: contents; }
+    & .brand__mark { grid-area: mark; height: 26px; gap: 3px; }
+    & .brand__mark i { width: 4px; }
+    & .brand__mark i:nth-child(1) { height: 8px; }
+    & .brand__mark i:nth-child(2) { height: 15px; }
+    & .brand__mark i:nth-child(3) { height: 26px; }
+    & .brand__mark i:nth-child(4) { height: 12px; }
+    & .brand__mark i:nth-child(5) { height: 7px; }
+    & .brand > div { grid-area: name; }
+    & .brand__name { font-size: 20px; line-height: 1.2; }
+    & .runtime {
+      grid-area: status;
+      justify-self: start;
+      gap: 6px;
+      height: 17px;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    & #open-guide { grid-area: guide; }
+    & #open-settings { grid-area: settings; margin-left: -4px; }
+    & :is(#open-guide, #open-settings) { width: 42px; height: 42px; padding: 0; }
+    & :is(#open-guide, #open-settings) span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    & .app { padding-block: 20px 24px; }
+    & .composer__head { flex-direction: column; gap: 2px; }
+    & .composer__foot { flex-direction: row; align-items: center; }
+    & .composer__actions { flex: none; }
+    & .composer__actions .btn { min-width: 124px; }
+
+    /* ── footer: where the songs go, always in sight ── */
+    & .foot { flex-direction: column-reverse; align-items: stretch; gap: 2px; padding-block: 6px 10px; }
+    & .foot__destination { justify-content: space-between; gap: 16px; }
+    & .foot__path {
+      flex: 0 1 auto;
+      border-bottom-style: dashed;
+      border-bottom-color: var(--line-strong);
+      text-overflow: ellipsis;
+      font-size: 12px;
+    }
+    & .foot__save { flex: none; }
+    & .foot__destination .switch { flex: none; gap: 10px; color: var(--ink); font-size: 13px; }
+    & .foot__note { font-size: 11px; text-wrap: pretty; }
+
+    & .sheet { width: calc(100vw / var(--app-zoom) - 24px); }
+    & .sheet__head, & .sheet__foot { padding-inline: 18px; }
+    & .sheet__body { padding-inline: 18px; }
+    & .sheet__foot .btn { flex: 1; }
+    & .sheet.guide { height: min(640px, calc(100dvh / var(--app-zoom) - 24px)); }
+    & .guide__body { padding-inline: 18px; }
+    & .secret { grid-template-columns: minmax(0, 1fr) auto; }
+    & .welcome-panel { min-height: 110px; padding: 18px; }
+  }
+}
+
+/* With the keyboard up there is no room for a footer. */
+@media (max-height: 520px) {
+  html[data-platform="android"] .foot { display: none; }
+}

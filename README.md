@@ -5,12 +5,13 @@
 <h1 align="center">VibeDrop</h1>
 
 <p align="center">
-  <b>YouTube to MP3, on your PC — and straight to your phone.</b><br>
+  <b>YouTube to MP3, on your PC and on your Android phone.</b><br>
   Paste a link, get a clean MP3. Optionally delivered to your own Telegram chat.
 </p>
 
 <p align="center">
   <img alt="Windows 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5ab9fc?style=flat-square&logo=windows&logoColor=white&labelColor=0a0d14">
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-5ab9fc?style=flat-square&logo=android&logoColor=white&labelColor=0a0d14">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-5ab9fc?style=flat-square&logo=python&logoColor=white&labelColor=0a0d14">
   <img alt="Powered by yt-dlp" src="https://img.shields.io/badge/powered%20by-yt--dlp-5ab9fc?style=flat-square&labelColor=0a0d14">
   <img alt="Languages: EN, IT, ES" src="https://img.shields.io/badge/UI-EN%20%7C%20IT%20%7C%20ES-5ab9fc?style=flat-square&labelColor=0a0d14">
@@ -18,6 +19,7 @@
 
 <p align="center">
   <a href="https://github.com/Federico19-1/VibeDrop/releases/latest"><b>⬇️ Download</b></a> ·
+  <a href="#-android-app"><b>Android</b></a> ·
   <a href="#-quick-start"><b>Quick start</b></a> ·
   <a href="#-send-to-telegram"><b>Telegram setup</b></a> ·
   <a href="docs/FAQ.md"><b>FAQ</b></a> ·
@@ -97,6 +99,31 @@ small window.
 That is all. FFmpeg is already inside the file — there is nothing to install,
 no Python, no setup.
 
+## 🤖 Android app
+
+The same VibeDrop, refitted for a phone: same queue, notes, guide, themes and
+languages. The phone does all the work by itself; no PC is involved.
+
+1. On the phone, **download** `VibeDrop.apk` from the
+   [latest release](https://github.com/Federico19-1/VibeDrop/releases/latest).
+2. **Open** it. Android asks for permission to install apps from your browser:
+   allow it, go back and press **Install** (only the first time).
+3. Copy a link from YouTube, then in VibeDrop press **Paste** and **Download**.
+   Your MP3 appears in `Music/VibeDrop`.
+
+It needs **Android 10 or newer**.
+
+**"App not installed as app isn't compatible with your phone"?** Your phone runs a
+32-bit Android, even if its chip is 64-bit: some budget models do, the Galaxy A13
+among them. Install `VibeDrop-32bit.apk` from the same release instead. To check
+beforehand, an app such as CPU-Z shows *32 bit* next to the processor.
+
+**Telegram only, no space used.** Turn off **Save on phone**, at the bottom of the
+screen or in Settings. Each song is then converted in a temporary file, sent to
+your bot and deleted from the phone as soon as Telegram has it. If Telegram cannot
+be reached, the song waits until you press **Retry** or clear it from the queue.
+Songs over 50 MB, the limit for Telegram bots, need **Save on phone** turned on.
+
 ## 📲 Send to Telegram
 
 Optional, about three minutes, done once.
@@ -110,9 +137,12 @@ Optional, about three minutes, done once.
 | 5 | Open **your new bot**, press **Start** and send it any message. |
 | 6 | Back in VibeDrop press **Find chat id**, then **Test connection**, then **Save**. |
 
+On Android the buttons have the same names, and steps 1 to 3 happen in the Telegram
+app on the same phone.
+
 The bot greets you with *"Connection works"*, and from then on every MP3 is
 delivered automatically. Files over Telegram's 50 MB bot limit are kept on the
-PC and only their path is sent.
+PC (or phone) and only their path is sent.
 
 > [!CAUTION]
 > Treat the bot token like a password. If it leaks, revoke it in BotFather
@@ -161,6 +191,26 @@ The result is a single file, `dist\VibeDrop.exe`. Put `ffmpeg.exe` in `bin\` bef
 building to bundle it inside the executable.
 To regenerate the app icon after editing the mark, run `python assets/make_icon.py`.
 
+### Build the Android app
+
+The app in `android/` packs the desktop's own `app/` and `ui/` folders, so a change
+there reaches both versions. You need the Android SDK (it comes with
+[Android Studio](https://developer.android.com/studio)), Python 3.14 and 3.11 (the
+32-bit APK runs Python 3.11, the newest Chaquopy offers for 32-bit phones) and, for
+FFmpeg, Linux or WSL.
+
+```powershell
+wsl -- bash android/native/build-ffmpeg.sh   # once: builds FFmpeg for Android
+cd android
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat apk                            # dist\VibeDrop.apk and dist\VibeDrop-32bit.apk
+```
+
+To sign the APK, put a keystore and a `signing.properties` file (`storeFile`,
+`storePassword`, `keyAlias`, `keyPassword`) in `android/signing/`, which Git ignores.
+Android installs an update only if it is signed with the same key as the version
+already on the phone, so keep a backup of that folder.
+
 ## 🗂️ Project structure
 
 ```
@@ -176,20 +226,22 @@ VibeDrop/
 │   ├── updates.py      #   yt-dlp update checks
 │   ├── notes.py        #   notes panel storage
 │   └── config.py       #   settings and data folder
-├── ui/                 # the interface (HTML, CSS, JS, fonts)
+├── ui/                 # the interface (HTML, CSS, JS, fonts), shared with Android
+├── android/            # the Android app: a window, a bridge, and /app + /ui inside
 ├── assets/             # icon (.ico, .svg, .png) and its generator
 └── docs/               # beginner guide and FAQ (EN · IT · ES)
 ```
 
 ## 🔐 Privacy and data
 
-Everything VibeDrop stores lives in one folder on your computer:
+Everything VibeDrop stores lives in one folder on your device:
 
 | OS | Location |
 |---|---|
 | Windows | `%APPDATA%\VibeDrop` |
 | macOS | `~/Library/Application Support/VibeDrop` |
 | Linux | `~/.config/VibeDrop` |
+| Android | the app's private storage, removed when you uninstall it |
 
 Set `MUSIC_EXTRACTOR_HOME` to use another folder (handy for portable setups and
 tests). The Telegram token and chat id can also come from the `TELEGRAM_TOKEN` and
@@ -205,6 +257,8 @@ use, and respect copyright and YouTube's Terms of Service.
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp) — the download engine
 - [FFmpeg](https://ffmpeg.org) — audio conversion
 - [pywebview](https://pywebview.flowrl.com) — the native desktop window
+- [Chaquopy](https://chaquo.com/chaquopy/) — Python inside the Android app
+- [LAME](https://lame.sourceforge.io) — the MP3 encoder in the Android build of FFmpeg
 - [Albert Sans](https://fonts.google.com/specimen/Albert+Sans) and
   [DM Mono](https://fonts.google.com/specimen/DM+Mono) — typography
 

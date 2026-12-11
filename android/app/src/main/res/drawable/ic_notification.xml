@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The five bars of assets/vibedrop.svg. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="180" android:viewportHeight="180">
+    <group android:translateX="-38" android:translateY="-29">
+        <path android:fillColor="#ffffff" android:pathData="M59,135a9,9 0,0 1,18 0v36a9,9 0,0 1,-18 0z" />
+        <path android:fillColor="#ffffff" android:pathData="M89,103a9,9 0,0 1,18 0v68a9,9 0,0 1,-18 0z" />
+        <path android:fillColor="#ffffff" android:pathData="M119,67a9,9 0,0 1,18 0v104a9,9 0,0 1,-18 0z" />
+        <path android:fillColor="#ffffff" android:pathData="M149,115a9,9 0,0 1,18 0v56a9,9 0,0 1,-18 0z" />
+        <path android:fillColor="#ffffff" android:pathData="M179,143a9,9 0,0 1,18 0v28a9,9 0,0 1,-18 0z" />
+    </group>
+</vector>

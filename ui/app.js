@@ -14,6 +14,9 @@ const MAX_ZOOM = 1.5;
 const ZOOM_STEP = 0.1;
 const LOCALES = { it: "it-IT", en: "en-GB", es: "es-ES" };
 
+/* The same page runs in the desktop window and in the Android app. */
+const ANDROID = document.documentElement.dataset.platform === "android";
+
 const STRINGS = window.UI_STRINGS || { en: {} };
 const GUIDES = window.GUIDE_STEPS || { en: [] };
 
@@ -254,6 +257,14 @@ const el = {
   zoomIn: document.getElementById("zoom-in"),
   zoomValue: document.getElementById("zoom-value"),
   footPath: document.getElementById("output-path"),
+  footSave: document.getElementById("foot-save"),
+  paste: document.getElementById("paste"),
+  saveLocal: document.getElementById("set-save-local"),
+  chooseOutput: document.getElementById("choose-output"),
+  resetOutput: document.getElementById("reset-output"),
+  cookiesHint: document.getElementById("cookies-hint"),
+  chooseCookies: document.getElementById("choose-cookies"),
+  removeCookies: document.getElementById("remove-cookies"),
   toast: document.getElementById("toast"),
   settings: document.getElementById("settings"),
   form: document.getElementById("settings-form"),
@@ -319,6 +330,7 @@ const state = {
   prefsLoaded: false,
   refreshing: false,
   runtime: { ok: true, message: "" },
+  cookies: false,
 };
 
 /* ── plumbing ─────────────────────────────────────────────────────────── */
@@ -339,6 +351,7 @@ async function api(path, body) {
 
 function toast(message) {
   el.toast.textContent = message;
+  if (ANDROID) raiseToast();
   el.toast.classList.add("is-on");
   clearTimeout(state.toastTimer);
   state.toastTimer = setTimeout(() => el.toast.classList.remove("is-on"), 4200);
@@ -376,6 +389,7 @@ function applyTheme(raw) {
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.content = theme === "system" ? "light dark" : theme;
   writeStorage(THEME_KEY, theme);
+  if (ANDROID) tellPhoneTheme();
   for (const input of el.themes) input.checked = input.value === theme;
 }
 
@@ -419,6 +433,7 @@ function applyLanguage(raw, { persist = true } = {}) {
   renderYtdlp(state.ytdlp);
   setRuntime(state.runtime.ok, state.runtime.message);
   setFootPath(state.settings.output_dir);
+  if (ANDROID) renderPhone();
   if (!el.chatOptions.hidden) {
     el.chatOptions.hidden = true;
     el.chatOptions.replaceChildren();
@@ -686,6 +701,10 @@ function setActions(row, job) {
     box.append(actionButton(t("job.retry"), () => post("/api/jobs/retry", { id: job.id })));
     return;
   }
+  /* On the phone a song may have gone to Telegram only: no file to open, still a row. */
+  if (job.status === "done" && !job.file && ANDROID) {
+    box.append(actionButton(t("job.delete"), () => post("/api/jobs/delete", { id: job.id })));
+  }
   if (job.status === "done" && job.file) {
     box.append(actionButton(t("job.open"), () => post("/api/jobs/reveal", { id: job.id })));
     box.append(actionButton(t("job.play"), () => post("/api/jobs/play", { id: job.id })));
@@ -792,7 +811,9 @@ function fitFootPath() {
 
 /* The poll runs every 1.2 s: it must never overwrite what the user is typing. */
 function setFootPath(path, { force = false } = {}) {
-  const value = path || "";
+  const value = ANDROID && state.settings.save_local === false
+    ? t("foot.telegram_only")
+    : path || "";
   if (force || document.activeElement !== el.footPath) {
     if (el.footPath.value !== value) el.footPath.value = value;
   }
@@ -1200,6 +1221,7 @@ async function refresh() {
     state.settings = data.settings;
     state.jobs = data.jobs || [];
     state.notes = data.notes || [];
+    state.cookies = Boolean(data.cookies);
     state.settingsLoaded = true;
 
     if (!state.prefsLoaded) {
@@ -1213,6 +1235,7 @@ async function refresh() {
     renderNotes(state.notes);
     renderYtdlp(data.ytdlp);
     setFootPath(data.settings.output_dir);
+    if (ANDROID) renderPhone();
   } catch (error) {
     setRuntime(false, t("runtime.offline"));
   } finally {
@@ -1229,6 +1252,7 @@ function openSettings() {
   el.bitrate.value = settings.bitrate || "192";
   el.output.value = settings.output_dir || "";
   el.downloadDetails.value = settings.download_details || "";
+  el.saveLocal.checked = settings.save_local !== false;
   el.telegramStatus.textContent = "";
   el.telegramStatus.dataset.error = "0";
   el.chatOptions.hidden = true;
@@ -1253,7 +1277,9 @@ async function saveSettings(event) {
       token: el.token.value.trim(),
       chat_id: el.chat.value.trim(),
       bitrate: el.bitrate.value,
-      output_dir: el.output.value.trim(),
+      ...(ANDROID
+        ? { save_local: el.saveLocal.checked }
+        : { output_dir: el.output.value.trim() }),
       download_details: el.downloadDetails.value,
       language: currentLang,
       theme: activeTheme(),
@@ -1355,6 +1381,96 @@ async function findChat() {
   }
 }
 
+/* ── the Android app ──────────────────────────────────────────────────── */
+
+/* An open sheet covers everything else on the page: a popover goes above it. */
+function raiseToast() {
+  if (!el.toast.showPopover) return;
+  if (el.toast.matches(":popover-open")) el.toast.hidePopover();
+  el.toast.showPopover();
+}
+
+function tellPhoneTheme() {
+  const theme = activeTheme();
+  const light = theme === "light" ||
+    (theme === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
+  /* the bars around the page must dim with it when a sheet opens */
+  window.VibeDropPhone?.theme(light, el.settings.open || el.guide.open);
+}
+
+/* Everything that depends on where songs end up. */
+function renderPhone() {
+  const keep = state.settings.save_local !== false;
+  el.footSave.checked = keep;
+  el.empty.textContent = t(keep ? "queue.empty" : "queue.empty.telegram");
+  el.cookiesHint.textContent = t(state.cookies ? "settings.cookies.on" : "settings.cookies.off");
+  el.removeCookies.hidden = !state.cookies;
+  el.resetOutput.hidden = !state.settings.output_uri;
+  if (el.settings.open) el.output.value = state.settings.output_dir || "";
+}
+
+async function setSaveLocal(keep) {
+  try {
+    const data = await api("/api/settings", { save_local: keep });
+    state.settings = data.settings;
+    toast(t(keep ? "save_local.on" : "save_local.off"));
+  } catch (error) {
+    toast(error.message);
+  }
+  renderPhone();
+  setFootPath(state.settings.output_dir, { force: true });
+}
+
+async function pasteLinks() {
+  try {
+    const text = String(await readClipboard()).trim();
+    if (!text) {
+      toast(t("clipboard.empty"));
+      return;
+    }
+    const before = el.textarea.value.trimEnd();
+    el.textarea.value = before ? `${before}\n${text}` : text;
+    updateComposer();
+  } catch (error) {
+    toast(error.message || t("clipboard.failed"));
+  }
+}
+
+function setupAndroid() {
+  el.toast.popover = "manual";
+  el.footPath.readOnly = true;
+  el.output.readOnly = true;
+  document.getElementById("zoom-slot").append(document.querySelector(".zoom-controls"));
+
+  el.paste.addEventListener("click", pasteLinks);
+  el.footSave.addEventListener("change", () => setSaveLocal(el.footSave.checked));
+  el.footPath.addEventListener("click", () => {
+    if (state.settings.save_local === false) openSettings();
+    else post("/api/folder/choose", {});
+  });
+  el.chooseOutput.addEventListener("click", () => post("/api/folder/choose", {}));
+  el.resetOutput.addEventListener("click", () => post("/api/folder/reset", {}));
+  el.chooseCookies.addEventListener("click", () => post("/api/cookies/choose", {}));
+  el.removeCookies.addEventListener("click", async () => {
+    if (await post("/api/cookies/remove", {})) toast(t("settings.cookies.removed"));
+  });
+
+  const dimming = new MutationObserver(tellPhoneTheme);
+  for (const sheet of [el.settings, el.guide]) {
+    dimming.observe(sheet, { attributes: true, attributeFilter: ["open"] });
+  }
+
+  /* Called by MainActivity.kt. */
+  window.vibedropTheme = tellPhoneTheme;
+  window.vibedropMessage = toast;
+  window.vibedropBack = () => {
+    if (el.guide.open) closeGuide();
+    else if (el.settings.open) el.settings.close();
+    else return false;
+    return true;
+  };
+}
+
 /* ── init ─────────────────────────────────────────────────────────────── */
 
 el.textarea.addEventListener("input", updateComposer);
@@ -1388,7 +1504,7 @@ el.footPath.addEventListener("keydown", (event) => {
 });
 
 el.footPath.addEventListener("click", async () => {
-  el.footPath.select();
+  if (!ANDROID) el.footPath.select();
 });
 
 el.footPath.addEventListener("change", async () => {
@@ -1480,10 +1596,12 @@ el.guide.addEventListener("click", (event) => {
   if (event.target === el.guide) closeGuide();
 });
 
+if (ANDROID) setupAndroid();
 applyTheme(readStorage(THEME_KEY) || "dark");
 applyLanguage(currentLang);
 applyZoom(readStorage(ZOOM_KEY) || 1);
-setupTextContextMenu();
+/* Android has its own menu for selected text. */
+if (!ANDROID) setupTextContextMenu();
 setupTextareaResizing();
 setupStartupSplash();
 updateComposer();

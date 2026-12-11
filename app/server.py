@@ -27,8 +27,8 @@ UI_DIR = (Path(__file__).resolve().parent.parent / "ui").resolve()
 class LocalServer(ThreadingHTTPServer):
     daemon_threads = True
 
-    def __init__(self, address, manager):
-        super().__init__(address, Handler)
+    def __init__(self, address, manager, handler=None):
+        super().__init__(address, handler or Handler)
         self.manager = manager
 
     def handle_error(self, request, client_address):
@@ -343,15 +343,15 @@ def play(path: Path) -> bool:
     return True
 
 
-def create_server(manager, port: int = 8756, attempts: int = 25) -> LocalServer:
+def create_server(manager, port: int = 8756, attempts: int = 25, handler=None) -> LocalServer:
     last_error: OSError | None = None
     for candidate in range(port, port + attempts):
         try:
-            return LocalServer(("127.0.0.1", candidate), manager)
+            return LocalServer(("127.0.0.1", candidate), manager, handler)
         except OSError as exc:
             last_error = exc
     if port == 0:
-        return LocalServer(("127.0.0.1", 0), manager)
+        return LocalServer(("127.0.0.1", 0), manager, handler)
     raise RuntimeError(f"Nessuna porta libera fra {port} e {port + attempts}: {last_error}")
 
 
