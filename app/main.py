@@ -12,7 +12,7 @@ import threading
 import webbrowser
 from pathlib import Path
 
-from . import __version__, config, updates
+from . import __version__, config, release, updates
 from .jobs import JobManager
 from .server import create_server, start
 
@@ -62,13 +62,15 @@ def main(argv=None) -> int:
     server = create_server(manager, port=args.port)
     url = start(server)
 
-    # Ask PyPI in the background: the window must open instantly, online or not.
-    threading.Thread(
-        target=updates.info,
-        kwargs={"allow_network": True},
-        name="ytdlp-check",
-        daemon=True,
-    ).start()
+    # Ask PyPI and GitHub in the background: the window must open instantly,
+    # online or not. One thread looks after yt-dlp, the other after VibeDrop.
+    for name, check in (("ytdlp-check", updates.info), ("release-check", release.info)):
+        threading.Thread(
+            target=check,
+            kwargs={"allow_network": True},
+            name=name,
+            daemon=True,
+        ).start()
 
     if args.serve:
         print(url, flush=True)

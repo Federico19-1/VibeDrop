@@ -28,6 +28,9 @@ class Phone:
     def open_folder(self, folder_uri: str) -> bool:
         return bool(self._bridge.openFolder(folder_uri or ""))
 
+    def open_web(self, url: str) -> bool:
+        return bool(self._bridge.openWeb(url))
+
     def pick_folder(self) -> None:
         self._bridge.pickFolder()
 

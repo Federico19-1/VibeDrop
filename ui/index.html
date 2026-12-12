@@ -28,8 +28,8 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <link rel="stylesheet" href="/kit/system.css">
 <link rel="stylesheet" href="/kit/components-base.css">
-<link rel="stylesheet" href="/app.css?v=20261210-1">
-<link rel="stylesheet" href="/android.css?v=20261210-1">
+<link rel="stylesheet" href="/app.css?v=20261212-1">
+<link rel="stylesheet" href="/android.css?v=20261212-1">
 </head>
 <body class="cx">
 
@@ -58,6 +58,7 @@
       <button type="button" class="zoom-controls__value" id="zoom-value" data-i18n-aria-label="zoom.reset" aria-label="Reset zoom">100%</button>
       <button type="button" class="zoom-controls__button" id="zoom-in" data-i18n-aria-label="zoom.in" aria-label="Zoom in">+</button>
     </div>
+    <button type="button" class="btn btn--secondary btn--sm" id="open-browser"><svg class="only-android" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M10.6 5.4 6.3 6.9 4.8 11l4.3-1.5Z"/></svg><span data-i18n="action.browse">Cerca</span></button>
     <button type="button" class="btn btn--secondary btn--sm" id="open-guide"><svg class="only-android" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 3.9C6.7 3 4.7 2.7 2 2.8v9.6c2.7-.1 4.7.2 6 1.1 1.3-.9 3.3-1.2 6-1.1V2.8c-2.7-.1-4.7.2-6 1.1Zm0 0v9.6"/></svg><span data-i18n="action.guide">Guida</span></button>
     <button type="button" class="btn btn--secondary btn--sm" id="open-settings"><svg class="only-android" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 5h5.6M12.4 5H14M2 11h1.6M8.4 11H14"/><circle cx="10" cy="5" r="2.2"/><circle cx="6" cy="11" r="2.2"/></svg><span data-i18n="action.settings">Impostazioni</span></button>
   </div>
@@ -72,6 +73,19 @@
     <div class="notice__actions">
       <button type="button" class="btn btn--secondary btn--sm" id="ytdlp-update" data-i18n="notice.update">Aggiorna</button>
       <button type="button" class="notice__close" id="ytdlp-dismiss" data-i18n-aria-label="notice.close" aria-label="Chiudi l'avviso">&times;</button>
+    </div>
+  </div>
+</section>
+
+<section class="notice notice--app" id="app-notice" aria-labelledby="app-notice-title" hidden>
+  <div class="notice__inner">
+    <p class="notice__text" id="app-notice-title">
+      <strong data-i18n="app.notice.title">Nuova versione di VibeDrop.</strong>
+      <span id="app-notice-text"></span>
+    </p>
+    <div class="notice__actions">
+      <button type="button" class="btn btn--secondary btn--sm" id="app-open" data-i18n="app.notice.open">Apri la pagina</button>
+      <button type="button" class="notice__close" id="app-dismiss" data-i18n-aria-label="notice.close" aria-label="Chiudi l'avviso">&times;</button>
     </div>
   </div>
 </section>
@@ -296,6 +310,17 @@
 
       <div class="sheet__meta field--full">
         <p class="sheet__meta-line">
+          VibeDrop <span class="sheet__meta-version" id="app-version">&hellip;</span>
+          <span class="muted" id="app-latest"></span>
+        </p>
+        <div class="sheet__meta-actions">
+          <button type="button" class="btnlink" id="app-check" data-i18n="settings.app.check">Controlla aggiornamenti</button>
+          <span class="sheet__status" id="app-status" role="status"></span>
+        </div>
+      </div>
+
+      <div class="sheet__meta field--full">
+        <p class="sheet__meta-line">
           yt-dlp <span class="sheet__meta-version" id="ytdlp-version">&hellip;</span>
           <span class="muted" id="ytdlp-origin"></span>
         </p>
@@ -311,6 +336,159 @@
       <button type="submit" class="btn btn--primary" data-i18n="action.save">Salva</button>
     </footer>
   </form>
+</dialog>
+
+<!-- ── the built-in browser ───────────────────────────────────────────────
+     One page that behaves like a small browser pointed at YouTube: a speed
+     dial of shortcuts, an address bar that also searches, and a list of songs
+     a tap away from the queue. The furniture follows Opera: tiles on the start
+     page, the address bar within reach of a thumb, a paste-and-go button that
+     appears when the clipboard holds a link, and a counter that leads back.
+     ──────────────────────────────────────────────────────────────────── -->
+<dialog class="sheet browser" id="browser" aria-labelledby="browser-title">
+  <div class="browser__shell">
+
+    <header class="browser__head">
+      <div class="browser__heading">
+        <h2 id="browser-title" tabindex="-1" autofocus data-i18n="browse.title">Cerca su YouTube</h2>
+        <p class="browser__where" id="browser-where" data-i18n="browse.start.tag">Scorciatoie e ricerche, senza uscire dall'app.</p>
+      </div>
+      <div class="seg seg--icons browser__modes" role="radiogroup" data-i18n-aria-label="browse.mode.label" aria-label="Dove cercare">
+        <label class="seg__item">
+          <input type="radio" name="browse-mode" value="video" checked>
+          <span class="seg__body">
+            <svg class="seg__icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="1.4" y="3.4" width="13.2" height="9.2" rx="2.4"/><path d="M6.9 6.4l3.4 1.6-3.4 1.6Z" fill="currentColor" stroke="none"/></svg>
+            <span data-i18n="browse.mode.video">Video</span>
+          </span>
+        </label>
+        <label class="seg__item">
+          <input type="radio" name="browse-mode" value="music">
+          <span class="seg__body">
+            <svg class="seg__icon" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="4.6" cy="11.6" r="2.3"/><circle cx="12" cy="10" r="2.3"/><path d="M6.9 11.6V4.3l7.4-1.6V10"/></svg>
+            <span data-i18n="browse.mode.music">Musica</span>
+          </span>
+        </label>
+      </div>
+      <button type="button" class="sheet__close" id="browser-close" data-i18n-aria-label="action.close" aria-label="Chiudi">&times;</button>
+    </header>
+
+    <div class="browser__page" id="browser-page">
+
+      <!-- the start page: Opera's speed dial -->
+      <section class="dial" id="browser-start" aria-labelledby="dial-title">
+        <h3 class="dial__label" id="dial-title" data-i18n="browse.dial.title">Scorciatoie</h3>
+        <ul class="dial__grid" id="dial-grid"></ul>
+
+        <section class="dial__recent" id="dial-recent" hidden>
+          <div class="dial__recent-head">
+            <h3 data-i18n="browse.recent.title">Di recente</h3>
+            <button type="button" class="btnlink" id="dial-forget" data-i18n="browse.recent.clear">Pulisci</button>
+          </div>
+          <ul class="dial__recent-list" id="dial-recent-list"></ul>
+        </section>
+      </section>
+
+      <!-- a search, a playlist, a single link -->
+      <section class="results" id="browser-results" aria-labelledby="results-title" hidden>
+        <div class="results__head">
+          <div class="results__heading">
+            <p class="results__title" id="results-title"></p>
+            <p class="results__sub" id="results-sub"></p>
+          </div>
+          <div class="results__actions">
+            <button type="button" class="btnlink" id="results-pin" data-i18n="browse.pin">Aggiungi alle scorciatoie</button>
+            <button type="button" class="btn btn--secondary btn--sm" id="results-all" data-i18n="browse.queue_all">Scarica tutti</button>
+          </div>
+        </div>
+        <ul class="results__list" id="results-list"></ul>
+      </section>
+
+      <div class="results__skeleton" id="browser-loading" aria-hidden="true" hidden>
+        <i></i><i></i><i></i><i></i><i></i>
+      </div>
+
+      <p class="browser__error" id="browser-error" role="status" hidden></p>
+    </div>
+
+    <!-- the player, as a browser would show the page it opened -->
+    <div class="peek" id="browser-peek" hidden>
+      <div class="peek__card">
+        <div class="peek__frame" id="peek-frame"></div>
+        <div class="peek__body">
+          <p class="peek__title" id="peek-title"></p>
+          <p class="peek__meta" id="peek-meta"></p>
+        </div>
+        <div class="peek__foot">
+          <button type="button" class="btn btn--primary btn--sm" id="peek-get" data-i18n="browse.download">Scarica</button>
+          <button type="button" class="btnlink" id="peek-copy" data-i18n="browse.copy">Copia il link</button>
+          <button type="button" class="btnlink" id="peek-open" data-i18n="browse.open_out">Apri su YouTube</button>
+          <button type="button" class="sheet__close peek__close" id="peek-close" data-i18n-aria-label="action.close" aria-label="Chiudi">&times;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- the address bar, and the row of buttons Opera keeps beside it -->
+    <div class="omni" id="omni">
+      <div class="omni__suggest" id="omni-suggest" hidden>
+        <ul id="omni-suggest-list"></ul>
+      </div>
+
+      <nav class="omni__nav" data-i18n-aria-label="browse.nav.label" aria-label="Navigazione">
+        <button type="button" class="omni__button" id="browser-back" data-i18n-aria-label="browse.back" aria-label="Indietro" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9.8 3.5 5.3 8l4.5 4.5"/></svg>
+        </button>
+        <button type="button" class="omni__button" id="browser-forward" data-i18n-aria-label="browse.forward" aria-label="Avanti" disabled>
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 3.5 10.7 8l-4.5 4.5"/></svg>
+        </button>
+        <button type="button" class="omni__button" id="browser-home" data-i18n-aria-label="browse.home" aria-label="Scorciatoie">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 7 8 2.6 13.6 7v6.1H2.4Z"/></svg>
+        </button>
+        <button type="button" class="omni__count" id="browser-queue" data-i18n-aria-label="browse.to_queue" aria-label="Torna alla coda">
+          <span id="browser-queue-count">0</span>
+        </button>
+      </nav>
+
+      <div class="omni__bar">
+        <span class="omni__glyph" id="omni-glyph" aria-hidden="true">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="M10.3 10.3 14 14"/></svg>
+        </span>
+        <label class="cx-sr" for="omni-input" data-i18n="browse.input.label">Cerca o incolla un link</label>
+        <input id="omni-input" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"
+          data-i18n-placeholder="browse.placeholder" placeholder="Cerca o incolla un link">
+        <button type="button" class="omni__wipe" id="omni-clear" data-i18n-aria-label="browse.clear" aria-label="Svuota" hidden>&times;</button>
+        <button type="button" class="omni__paste" id="omni-paste">
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M5.6 2.8h4.8v1.9H5.6zM4.1 3.8H3.2v9.4h9.6V3.8h-.9"/></svg>
+          <span id="omni-paste-text" data-i18n="browse.paste_go">Incolla e vai</span>
+        </button>
+        <button type="button" class="omni__go" id="omni-go" data-i18n-aria-label="browse.go" aria-label="Vai" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h9.2M8.6 4.4 12.4 8l-3.8 3.6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- adding or renaming a shortcut, the way Opera's "+" tile does -->
+    <div class="tile-editor" id="tile-editor" hidden>
+      <form class="tile-editor__card" id="tile-form" novalidate>
+        <p class="tile-editor__title" id="tile-editor-title" data-i18n="browse.tile.add">Nuova scorciatoia</p>
+        <label class="field">
+          <span class="field__label" data-i18n="browse.tile.name">Nome</span>
+          <input id="tile-label" type="text" autocomplete="off" maxlength="40"
+            data-i18n-placeholder="browse.tile.name.placeholder" placeholder="Lo-fi">
+        </label>
+        <label class="field">
+          <span class="field__label" data-i18n="browse.tile.target">Ricerca o indirizzo</span>
+          <input id="tile-target" type="text" autocomplete="off" spellcheck="false" maxlength="500"
+            data-i18n-placeholder="browse.tile.target.placeholder" placeholder="lo-fi hip hop">
+        </label>
+        <p class="field__hint" data-i18n="browse.tile.hint">Poche parole diventano una ricerca; un link apre direttamente la playlist.</p>
+        <div class="tile-editor__foot">
+          <button type="button" class="btnlink" id="tile-cancel" data-i18n="action.cancel">Annulla</button>
+          <button type="submit" class="btn btn--primary btn--sm" id="tile-save" data-i18n="action.save">Salva</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
 </dialog>
 
 <dialog class="sheet guide" id="guide" aria-labelledby="guide-title">
@@ -347,6 +525,6 @@
 
 <script src="/i18n.js"></script>
 <script src="/i18n.android.js"></script>
-<script src="/app.js?v=20261210-1"></script>
+<script src="/app.js?v=20261212-1"></script>
 </body>
 </html>

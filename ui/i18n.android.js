@@ -27,6 +27,9 @@ if (document.documentElement.dataset.platform === "android") {
       "settings.cookies.choose": "Importa",
       "settings.cookies.remove": "Rimuovi",
       "settings.cookies.removed": "cookies.txt rimosso.",
+      "app.notice.text": "Hai la {current}, su GitHub c'è la {latest}. Scarica l'APK e installalo sopra questo: impostazioni, appunti e coda restano dove sono.",
+      "browse.start.tag": "Scorciatoie e ricerche, senza aprire il browser.",
+      "browse.peek": "Guarda un pezzo di {title}",
     },
     en: {
       "brand.tag": "YouTube to MP3, on your phone",
@@ -49,6 +52,9 @@ if (document.documentElement.dataset.platform === "android") {
       "settings.cookies.choose": "Import",
       "settings.cookies.remove": "Remove",
       "settings.cookies.removed": "cookies.txt removed.",
+      "app.notice.text": "You have {current}; GitHub has {latest}. Download the APK and install it over this one: settings, notes and queue stay where they are.",
+      "browse.start.tag": "Shortcuts and searches, without opening a browser.",
+      "browse.peek": "Watch a bit of {title}",
     },
     es: {
       "brand.tag": "YouTube a MP3, en tu teléfono",
@@ -71,6 +77,9 @@ if (document.documentElement.dataset.platform === "android") {
       "settings.cookies.choose": "Importar",
       "settings.cookies.remove": "Quitar",
       "settings.cookies.removed": "cookies.txt eliminado.",
+      "app.notice.text": "Tienes la {current} y en GitHub está la {latest}. Descarga el APK e instálalo encima de este: ajustes, notas y cola se quedan donde están.",
+      "browse.start.tag": "Atajos y búsquedas, sin abrir el navegador.",
+      "browse.peek": "Mira un trozo de {title}",
     },
   };
 
@@ -108,6 +117,21 @@ if (document.documentElement.dataset.platform === "android") {
             "Quando la riga dice Fatto, premi Ascolta per sentire il brano o Apri per vedere la cartella.",
           ] },
           { type: "note", text: "Se un video non parte, il motivo compare sotto il titolo: video privato, età minima, oppure yt-dlp da aggiornare." },
+        ],
+      },
+      {
+        label: "Cercare da qui",
+        title: "Il browser dentro VibeDrop",
+        blocks: [
+          { type: "p", text: "Il pulsante Cerca, in alto, apre un piccolo browser dentro l'app: scorciatoie, una barra in basso che cerca e apre indirizzi, e i risultati di YouTube con la copertina, la durata e il canale." },
+          { type: "steps", items: [
+            "Tocca Cerca e scrivi il titolo di un brano. Mentre scrivi compaiono i suggerimenti di YouTube.",
+            "Hai già copiato un link? Tocca Incolla e vai, nella barra in basso.",
+            "I due pulsanti in alto scelgono dove cercare: Video su YouTube, Musica su YouTube Music.",
+            "La freccia in giù accanto a un risultato lo mette in coda; la copertina lo fa vedere prima di scaricarlo.",
+            "Un link di playlist apre tutta la raccolta, e Scarica tutti la mette in coda in un colpo solo.",
+          ] },
+          { type: "note", text: "Le scorciatoie si aggiungono con +, si rinominano con i tre puntini e si spostano trascinandole. Restano su questo telefono." },
         ],
       },
       {
@@ -198,6 +222,21 @@ if (document.documentElement.dataset.platform === "android") {
         ],
       },
       {
+        label: "Browse from here",
+        title: "The browser inside VibeDrop",
+        blocks: [
+          { type: "p", text: "The Browse button at the top opens a small browser inside the app: shortcuts, a bar at the bottom that searches and opens addresses, and YouTube's results with their thumbnail, length and channel." },
+          { type: "steps", items: [
+            "Tap Browse and type the name of a song. YouTube's own suggestions appear as you type.",
+            "Already copied a link? Tap Paste and go, in the bar at the bottom.",
+            "The two buttons at the top choose where to look: Video on YouTube, Music on YouTube Music.",
+            "The down arrow beside a result puts it in the queue; the thumbnail plays it first, if you want to be sure.",
+            "A playlist link opens the whole collection, and Download all queues it in one go.",
+          ] },
+          { type: "note", text: "Shortcuts are added with +, renamed from the three dots and moved by dragging them. They stay on this phone." },
+        ],
+      },
+      {
         label: "Create the bot",
         title: "A Telegram bot of your own",
         blocks: [
@@ -282,6 +321,21 @@ if (document.documentElement.dataset.platform === "android") {
             "Cuando la fila diga Hecho, pulsa Escuchar para oír la canción o Abrir para ver la carpeta.",
           ] },
           { type: "note", text: "Si un vídeo no arranca, el motivo aparece bajo el título: vídeo privado, límite de edad o yt-dlp que actualizar." },
+        ],
+      },
+      {
+        label: "Buscar desde aquí",
+        title: "El navegador dentro de VibeDrop",
+        blocks: [
+          { type: "p", text: "El botón Buscar, arriba, abre un pequeño navegador dentro de la app: atajos, una barra abajo que busca y abre direcciones, y los resultados de YouTube con su carátula, duración y canal." },
+          { type: "steps", items: [
+            "Toca Buscar y escribe el título de una canción. Mientras escribes aparecen las sugerencias de YouTube.",
+            "¿Ya has copiado un enlace? Toca Pegar e ir, en la barra de abajo.",
+            "Los dos botones de arriba eligen dónde buscar: Vídeo en YouTube, Música en YouTube Music.",
+            "La flecha hacia abajo junto a un resultado lo pone en la cola; la carátula lo reproduce antes de descargarlo.",
+            "Un enlace de lista abre la colección entera, y Descargar todo la pone en cola de una vez.",
+          ] },
+          { type: "note", text: "Los atajos se añaden con +, se renombran desde los tres puntos y se mueven arrastrándolos. Se quedan en este teléfono." },
         ],
       },
       {

@@ -1,6 +1,6 @@
 """VibeDrop, a local YouTube to MP3 tool with a window."""
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 # A yt-dlp updated from inside the app lives in the data folder. Put it in front
 # of the bundled one before any module imports yt_dlp. The import is guarded so a

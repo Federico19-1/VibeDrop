@@ -99,6 +99,24 @@ html[data-platform="android"] {
   }
 
   & .only-android svg, & svg.only-android { width: 18px; height: 18px; flex: none; }
+
+  /* ── the built-in browser, sized for fingers ── */
+  & .omni__bar input { font-size: 16px; }
+  & .omni__bar { height: 48px; padding-right: 7px; }
+  & .omni__paste, & .omni__go { height: 34px; }
+  & .omni__go { width: 34px; }
+  & .omni__button { width: 44px; height: 40px; }
+  & .omni__count { width: 40px; height: 34px; }
+  & .omni__suggest button { padding: 12px 10px; }
+  & .dial__recent-list button { padding: 12px 10px; }
+  /* a finger cannot hover: the handle on a tile is always there */
+  & .dial__more { opacity: 1; width: 26px; height: 26px; }
+  & .dial__tile:hover .dial__face { transform: none; border-color: var(--line-strong); background: var(--p-surface); }
+  & .hit:hover { background: none; border-color: transparent; }
+  & .hit__get { width: 38px; height: 38px; }
+  & .hit__play { opacity: 1; }
+  & .hit__thumb::after { opacity: 0; }
+  & .tile-menu button { padding: 11px 10px; font-size: 14px; }
 }
 
 /* ── a phone held upright ────────────────────────────────────────────── */
@@ -108,8 +126,8 @@ html[data-platform="android"] {
     /* the top bar in two lines: name and engine on the left, two icons on the right */
     & .topbar {
       display: grid;
-      grid-template: "mark name guide settings" auto
-                     "mark status guide settings" auto / auto minmax(0, 1fr) auto auto;
+      grid-template: "mark name browse guide settings" auto
+                     "mark status browse guide settings" auto / auto minmax(0, 1fr) auto auto auto;
       align-items: center;
       gap: 0 12px;
       padding-block: 11px;
@@ -133,10 +151,11 @@ html[data-platform="android"] {
       border: 0;
       background: none;
     }
-    & #open-guide { grid-area: guide; }
+    & #open-browser { grid-area: browse; }
+    & #open-guide { grid-area: guide; margin-left: -4px; }
     & #open-settings { grid-area: settings; margin-left: -4px; }
-    & :is(#open-guide, #open-settings) { width: 42px; height: 42px; padding: 0; }
-    & :is(#open-guide, #open-settings) span {
+    & :is(#open-browser, #open-guide, #open-settings) { width: 40px; height: 42px; padding: 0; }
+    & :is(#open-browser, #open-guide, #open-settings) span {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -165,6 +184,7 @@ html[data-platform="android"] {
     & .foot__note { font-size: 11px; text-wrap: pretty; }
 
     & .sheet { width: calc(100vw / var(--app-zoom) - 24px); }
+    & .sheet.browser { height: calc(100dvh / var(--app-zoom) - 24px); }
     & .sheet__head, & .sheet__foot { padding-inline: 18px; }
     & .sheet__body { padding-inline: 18px; }
     & .sheet__foot .btn { flex: 1; }

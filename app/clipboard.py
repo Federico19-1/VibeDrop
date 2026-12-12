@@ -19,10 +19,32 @@ class ClipboardBusy(RuntimeError):
     """Another program is holding the clipboard open."""
 
 
+# The built-in browser looks at the clipboard every couple of seconds, to offer
+# its paste-and-go button. Windows hands out a counter that changes only when
+# something is copied, so the clipboard itself is opened only when it has to be:
+# a poll costs one function call and never takes the lock from another program.
+_remembered: tuple[int, str] = (0, "")
+
+
 def read_text() -> str:
-    if os.name == "nt":
-        return _read_windows()
-    return _read_commandline()
+    global _remembered
+    if os.name != "nt":
+        return _read_commandline()
+    sequence = _sequence()
+    if sequence and _remembered[0] == sequence:
+        return _remembered[1]
+    text = _read_windows()
+    if sequence:
+        _remembered = (sequence, text)
+    return text
+
+
+def _sequence() -> int:
+    """Windows' clipboard counter; 0 when it cannot be read."""
+    try:
+        return int(ctypes.WinDLL("user32").GetClipboardSequenceNumber())
+    except Exception:
+        return 0
 
 
 def write_text(text: str) -> None:

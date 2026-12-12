@@ -180,6 +180,14 @@ object Bridge {
         false
     }
 
+    /** Opens a web address in the phone's browser. Only http(s) ever gets through. */
+    @JvmStatic
+    fun openWeb(url: String): Boolean {
+        val address = Uri.parse(url)
+        if (address.scheme != "https" && address.scheme != "http") return false
+        return open(Intent(Intent.ACTION_VIEW, address))
+    }
+
     @JvmStatic
     fun pickFolder() = onWindow { it.pickFolder() }
 

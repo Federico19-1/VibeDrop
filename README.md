@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <img alt="Version 1.3.0" src="https://img.shields.io/badge/version-1.3.0-5ab9fc?style=flat-square&labelColor=0a0d14">
   <img alt="Windows 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-5ab9fc?style=flat-square&logo=windows&logoColor=white&labelColor=0a0d14">
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-5ab9fc?style=flat-square&logo=android&logoColor=white&labelColor=0a0d14">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-5ab9fc?style=flat-square&logo=python&logoColor=white&labelColor=0a0d14">
@@ -18,8 +19,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Federico19-1/VibeDrop/releases/latest"><b>⬇️ Download</b></a> ·
+  <a href="#-download"><b>⬇️ Download</b></a> ·
   <a href="#-android-app"><b>Android</b></a> ·
+  <a href="#-the-built-in-browser"><b>Browser</b></a> ·
   <a href="#-quick-start"><b>Quick start</b></a> ·
   <a href="#-send-to-telegram"><b>Telegram setup</b></a> ·
   <a href="docs/FAQ.md"><b>FAQ</b></a> ·
@@ -35,11 +37,46 @@
 
 <br>
 
+## ⬇️ Download
+
+**Version 1.3.0** — the Android app is now released as an APK, next to the Windows
+executable. Pick the one file you need:
+
+| | File | For |
+|---|---|---|
+| 🪟 **Windows** | **[VibeDrop.exe](https://github.com/Federico19-1/VibeDrop/releases/download/v1.3.0/VibeDrop.exe)** | Windows 10 and 11, 64-bit. FFmpeg is inside; nothing to install. |
+| 🤖 **Android** | **[VibeDrop.apk](https://github.com/Federico19-1/VibeDrop/releases/download/v1.3.0/VibeDrop.apk)** | Android 10+, **64-bit** (arm64-v8a, x86_64). Almost every phone made since 2018. |
+| 🤖 **Android** | **[VibeDrop-32bit.apk](https://github.com/Federico19-1/VibeDrop/releases/download/v1.3.0/VibeDrop-32bit.apk)** | Android 10+, **32-bit** (armeabi-v7a). Only if the 64-bit one says *"app isn't compatible"*. |
+
+All three sit together on the
+[releases page](https://github.com/Federico19-1/VibeDrop/releases/latest).
+
+> [!TIP]
+> **Already have VibeDrop? Just install this over it.** On Windows, replace the old
+> `VibeDrop.exe` with the new one. On Android, open the new APK and press **Update**:
+> Android keeps the app's data because the APK is signed with the same key.
+> Settings, Telegram token, notes and queue all survive — there is nothing to
+> uninstall and nothing to set up again.
+>
+> VibeDrop also checks for itself: when a newer release appears on this page, a line
+> at the top of the window offers to open it. Settings → **VibeDrop** shows the
+> version you are running and checks on demand.
+
+### What is new in 1.3.0
+
+- **A browser inside the app.** A new **Browse** page searches YouTube and YouTube
+  Music, opens pasted links and whole playlists, and drops any song straight into
+  the queue — no switching to a web browser to copy a link.
+- **It tells you when it is old.** VibeDrop asks GitHub once every twelve hours
+  whether a newer release exists, and says so without ever downloading anything
+  by itself.
+- **The Android APK is published**, in a 64-bit and a 32-bit build.
+
 ## ✨ Why VibeDrop
 
 Most "YouTube to MP3" sites are full of pop-ups, fake buttons and trackers.
-VibeDrop is a small desktop app that does the one job **locally on your computer**:
-no website in the middle, no account, no ads.
+VibeDrop is a small app — on your computer or on your phone — that does the one
+job **on the device itself**: no website in the middle, no account, no ads.
 
 <table>
   <tr>
@@ -68,6 +105,19 @@ no website in the middle, no account, no ads.
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <h3>🔎 A browser of its own</h3>
+      Search YouTube and YouTube Music from inside the app, with thumbnails and
+      suggestions. Paste a link and it offers to go there; open a playlist and
+      queue all of it at once.
+    </td>
+    <td width="50%" valign="top">
+      <h3>⬆️ Tells you when it is old</h3>
+      A quiet line appears when a newer release is on GitHub, and takes you to the
+      download. Installing it over the old copy keeps everything you had.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
       <h3>🔒 Local-first and private</h3>
       Settings, history and your bot token never leave your computer.
       The only servers involved are YouTube and, if you want, Telegram.
@@ -89,8 +139,8 @@ small window.
 > **Never installed a program by hand?** Follow the illustrated
 > [step-by-step guide (Italian)](docs/GUIDA.md): it assumes no prior experience.
 
-1. **Download** `VibeDrop.exe` from the
-   [latest release](https://github.com/Federico19-1/VibeDrop/releases/latest).
+1. **Download** [`VibeDrop.exe`](https://github.com/Federico19-1/VibeDrop/releases/download/v1.3.0/VibeDrop.exe)
+   (or take it from the [table above](#-download)).
 2. **Double-click** it. If Windows shows *"Windows protected your PC"*, click
    **More info → Run anyway** (only the first time).
 3. **Paste** a YouTube link and press **Download** (or `Ctrl + Enter`).
@@ -104,8 +154,8 @@ no Python, no setup.
 The same VibeDrop, refitted for a phone: same queue, notes, guide, themes and
 languages. The phone does all the work by itself; no PC is involved.
 
-1. On the phone, **download** `VibeDrop.apk` from the
-   [latest release](https://github.com/Federico19-1/VibeDrop/releases/latest).
+1. On the phone, **download**
+   [`VibeDrop.apk`](https://github.com/Federico19-1/VibeDrop/releases/download/v1.3.0/VibeDrop.apk).
 2. **Open** it. Android asks for permission to install apps from your browser:
    allow it, go back and press **Install** (only the first time).
 3. Copy a link from YouTube, then in VibeDrop press **Paste** and **Download**.
@@ -115,14 +165,38 @@ It needs **Android 10 or newer**.
 
 **"App not installed as app isn't compatible with your phone"?** Your phone runs a
 32-bit Android, even if its chip is 64-bit: some budget models do, the Galaxy A13
-among them. Install `VibeDrop-32bit.apk` from the same release instead. To check
-beforehand, an app such as CPU-Z shows *32 bit* next to the processor.
+among them. Install
+[`VibeDrop-32bit.apk`](https://github.com/Federico19-1/VibeDrop/releases/download/v1.3.0/VibeDrop-32bit.apk)
+instead. To check beforehand, an app such as CPU-Z shows *32 bit* next to the
+processor.
 
 **Telegram only, no space used.** Turn off **Save on phone**, at the bottom of the
 screen or in Settings. Each song is then converted in a temporary file, sent to
 your bot and deleted from the phone as soon as Telegram has it. If Telegram cannot
 be reached, the song waits until you press **Retry** or clear it from the queue.
 Songs over 50 MB, the limit for Telegram bots, need **Save on phone** turned on.
+
+## 🔎 The built-in browser
+
+Press **Browse** (top of the window, the compass on the phone) and VibeDrop opens a
+small browser of its own, pointed at YouTube. It exists so you never have to leave
+the app to fetch a link.
+
+- **Shortcut tiles** on the start page: YouTube, YouTube Music, a chart playlist,
+  and as many of your own as you like. Add one with **+**, rename it from the three
+  dots, drag it where you want it.
+- **One bar that searches and opens.** Type a few words and YouTube's own
+  suggestions appear; paste a link and a **Go to…** button offers to follow it. The
+  button shows up by itself the moment a YouTube link lands on your clipboard.
+- **Video or Music.** The switch at the top chooses between YouTube's results and
+  YouTube Music's.
+- **One tap to the queue.** The arrow beside a result queues it; the thumbnail
+  plays it first if you want to be sure. A playlist or mix link opens the whole
+  collection, and **Download all** queues it in one go.
+
+Nothing is tracked and nothing is signed in to: the app asks YouTube the same
+questions a browser asks, and keeps your shortcuts and recent searches in the same
+local folder as the rest of your settings.
 
 ## 📲 Send to Telegram
 
@@ -222,8 +296,10 @@ VibeDrop/
 │   ├── server.py       #   JSON API and static files
 │   ├── jobs.py         #   download queue
 │   ├── downloader.py   #   yt-dlp + FFmpeg → MP3
+│   ├── browse.py       #   search, suggestions and links for the built-in browser
 │   ├── telegram.py     #   delivery to your bot
 │   ├── updates.py      #   yt-dlp update checks
+│   ├── release.py      #   "is this copy of VibeDrop old?"
 │   ├── notes.py        #   notes panel storage
 │   └── config.py       #   settings and data folder
 ├── ui/                 # the interface (HTML, CSS, JS, fonts), shared with Android

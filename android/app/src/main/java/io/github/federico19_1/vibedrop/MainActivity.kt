@@ -159,11 +159,20 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun ready() = runOnUiThread { shown = true }
+
+        /** The one address the page cannot reach on its own: an outside web page. */
+        @JavascriptInterface
+        fun openLink(url: String) {
+            thread { Bridge.openWeb(url) }
+        }
     }
 
     private inner class Client : WebViewClient() {
         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
             val url = request.url
+            // The built-in browser shows YouTube inside a frame: only the page
+            // itself may ever be handed to another app.
+            if (!request.isForMainFrame) return false
             if (url.scheme == home.scheme && url.authority == home.authority) return false
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, url))

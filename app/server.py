@@ -12,11 +12,12 @@ import os
 import subprocess
 import sys
 import threading
+import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from . import __version__, clipboard, config, notes, updates
+from . import __version__, browse, clipboard, config, notes, release, updates
 from .downloader import ffmpeg_location
 from .i18n import t
 from .telegram import TelegramError, find_chats, test_connection
@@ -212,6 +213,54 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/notes/clear":
             return self._json({"notes": notes.clear()})
 
+        # ── the built-in browser ──────────────────────────────────────────
+        if path == "/api/browse/suggest":
+            return self._json({"words": browse.suggest(str(data.get("query") or ""))})
+
+        if path == "/api/browse/search":
+            query = str(data.get("query") or "").strip()
+            mode = str(data.get("mode") or "video")
+            # The address bar takes both: a link goes straight to what it points at.
+            if browse.looks_like_address(query):
+                page = browse.open_address(query)
+                store = browse.remember("url", query, mode)
+            else:
+                page = browse.search(query, mode)
+                store = browse.remember("query", query, mode)
+            return self._json({"page": page, "browser": store})
+
+        if path == "/api/browse/open":
+            return self._json({"page": browse.open_address(str(data.get("url") or ""))})
+
+        if path == "/api/browse/shortcuts/add":
+            return self._json({"browser": browse.add_shortcut(data)})
+
+        if path == "/api/browse/shortcuts/update":
+            return self._json({"browser": browse.update_shortcut(str(data.get("id") or ""), data)})
+
+        if path == "/api/browse/shortcuts/delete":
+            return self._json({"browser": browse.delete_shortcut(str(data.get("id") or ""))})
+
+        if path == "/api/browse/shortcuts/order":
+            ids = data.get("ids")
+            if not isinstance(ids, list):
+                raise ValueError(t("urls.not_list"))
+            return self._json({"browser": browse.order_shortcuts(ids)})
+
+        if path == "/api/browse/recent/clear":
+            return self._json({"browser": browse.forget_recent()})
+
+        # ── VibeDrop's own version ────────────────────────────────────────
+        if path == "/api/app/check":
+            release.refresh()
+            return self._json({"app": release.info()})
+
+        if path == "/api/link/open":
+            url = str(data.get("url") or "").strip()
+            if not release.openable(url):
+                raise ValueError(t("release.blocked"))
+            return self._json({"ok": self._open_link(url)})
+
         if path == "/api/ytdlp/check":
             updates.refresh()
             return self._json({"ytdlp": updates.info()})
@@ -236,6 +285,10 @@ class Handler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------------ helpers
 
+    def _open_link(self, url: str) -> bool:
+        """Hand an address to the system browser. Android overrides this."""
+        return bool(webbrowser.open(url))
+
     def _state(self) -> dict:
         manager = self.server.manager
         settings = config.load_settings()
@@ -246,6 +299,8 @@ class Handler(BaseHTTPRequestHandler):
             "notes": notes.list_notes(),
             "ffmpeg": bool(ffmpeg_location()),
             "ytdlp": updates.info(),
+            "app": release.info(),
+            "browser": browse.start_page(),
             "version": __version__,
         }
 

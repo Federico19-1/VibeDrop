@@ -104,6 +104,9 @@ class AndroidHandler(Handler):
 
         return super()._post(path, data)
 
+    def _open_link(self, url: str) -> bool:
+        return self.phone.open_web(url)
+
     def _open_folder(self):
         if not self.phone.open_folder(config.load_settings()["output_uri"]):
             raise ValueError(t("folder.no_app"))

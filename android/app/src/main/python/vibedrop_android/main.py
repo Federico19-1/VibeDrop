@@ -22,7 +22,7 @@ def start(files_dir: str, cache_dir: str, native_dir: str, secret: str) -> str:
     register()
     strings.register()
 
-    from app import downloader, updates
+    from app import downloader, release, updates
     from app.server import create_server
     from app.server import start as start_server
 
@@ -38,9 +38,10 @@ def start(files_dir: str, cache_dir: str, native_dir: str, secret: str) -> str:
     server = create_server(manager, handler=handler(phone, secret))
     url = start_server(server)
 
-    # Importing yt-dlp takes a moment on a phone, and so does asking PyPI: do both
-    # in the background, so the window opens at once.
-    threading.Thread(
-        target=updates.info, kwargs={"allow_network": True}, name="ytdlp-check", daemon=True
-    ).start()
+    # Importing yt-dlp takes a moment on a phone, and so does asking PyPI and
+    # GitHub: do it all in the background, so the window opens at once.
+    for name, check in (("ytdlp-check", updates.info), ("release-check", release.info)):
+        threading.Thread(
+            target=check, kwargs={"allow_network": True}, name=name, daemon=True
+        ).start()
     return url
